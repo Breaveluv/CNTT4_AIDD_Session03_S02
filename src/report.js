@@ -1,4 +1,4 @@
-const { overdue, todayLocal } = require('./filters');
+const { overdue, todayLocal, completedTasks } = require('./filters');
 const { team } = require('./team');
 // Gom việc quá hạn theo từng người trong nhóm.
 function groupByOwner(tasks, now) {
@@ -23,6 +23,7 @@ function weeklyReport(tasks, now) {
   const done = tasks.filter(t => t.done).length;
   const byOwner = overdueByOwner(tasks, now).map(([name, n]) => `- ${name}: ${n}`);
   const soon = upcoming(tasks, now, 3).map(t => `- ${t.title} · ${t.owner ?? 'Chưa giao'} · ${dm(t.due)}`);
+  const finished = completedTasks(tasks).map(t => `- ${t.title} · ${t.owner ?? 'Chưa giao'} · ${dm(t.due)}`);
   return [
     `Báo cáo tuần đến ${now.toLocaleDateString('vi-VN')}`,
     `Tổng số việc: ${tasks.length}`,
@@ -32,6 +33,8 @@ function weeklyReport(tasks, now) {
     ...byOwner,
     'Sắp đến hạn (thứ Bảy – thứ Hai):',
     ...soon,
+    'Việc đã xong:',
+    ...finished,
   ].join('\n');
 }
 const line = t => `- ${t.title} · ${t.owner ?? 'Chưa giao'} · ${dm(t.due)}`;
